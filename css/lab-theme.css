@@ -1,0 +1,39 @@
+/* 3D зертханаларды сайт дизайнына сәйкестендіру: қаріп, батырма, түс */
+:root:not(.lab-dark){
+  --green:#2f6b3b !important; --accent:#c8673a !important; --paper:#fbf7e8 !important;
+  --cream:#fbf7e8 !important; --line:#e3d8b4 !important; --ink:#232220 !important; --muted:#6c6553 !important;
+}
+html,body,input,select,textarea,label,p,li,td,th,span,small,div{font-family:"Nunito","Segoe UI",Arial,sans-serif !important}
+h1,h2,h3,h4,h5,b,strong,.pill,summary{font-family:"Rubik","Nunito","Segoe UI",Arial,sans-serif !important}
+h1,h2,h3{font-weight:800 !important;letter-spacing:-.01em}
+
+/* Батырмалар */
+button{
+  font-family:"Rubik","Nunito","Segoe UI",Arial,sans-serif !important;
+  font-weight:700 !important;
+  background:#fbf7e8 !important; color:#232220 !important;
+  border:0 !important; border-radius:14px !important;
+  box-shadow:0 4px 0 #d9cb9c !important;
+  transition:transform .08s, box-shadow .08s, background .15s !important;
+}
+button:hover:not(:disabled){background:#f4edd3 !important; transform:translateY(-1px)}
+button:active:not(:disabled){transform:translateY(3px) !important; box-shadow:0 1px 0 #d9cb9c !important}
+button:focus-visible{outline:3px solid #f2b53a !important; outline-offset:2px}
+button:disabled{opacity:.45 !important; cursor:not-allowed !important}
+
+/* Таңдалған / негізгі батырмалар — сайттың қызғылт сары түсі */
+button.active,button.on,button.selected,button.chosen,button.primary,.primary,
+.tabs .active,.tabs button.active,button[aria-pressed="true"],button[aria-selected="true"]{
+  background:#c8673a !important; color:#fff !important; box-shadow:0 4px 0 #8e4122 !important;
+}
+button.active:hover,button.on:hover,button.selected:hover,button.chosen:hover,button.primary:hover,.primary:hover,.tabs .active:hover{
+  background:#d57446 !important;
+}
+button.active *,button.on *,button.selected *,button.chosen *,button.primary *,.primary *,.tabs .active *{color:#fff !important}
+
+/* Белгілер (pill) */
+.pill{background:#f4edd3 !important; color:#232220 !important; border:0 !important; border-radius:999px !important; font-weight:700 !important}
+
+/* Қара фонды зертханада батырма мен белгі ашық түсті болып қалады */
+.lab-dark button:not(.active):not(.selected):not(.on):not(.primary){background:#fbf7e8 !important; color:#232220 !important}
+.lab-dark .pill{background:rgba(251,247,232,.15) !important; color:#fbf7e8 !important}
