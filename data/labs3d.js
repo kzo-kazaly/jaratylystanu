@@ -18,6 +18,16 @@ window.LABS3D = {
    "title": "Көбелектердің құпиясы"
   }
  ],
+ "l9": [
+  {
+   "file": "labs/l9-1.html",
+   "title": "Қоңыз қалай дамиды?"
+  },
+  {
+   "file": "labs/l9-2.html",
+   "title": "Өмір детективтері"
+  }
+ ],
  "l10": [
   {
    "file": "labs/l10-1.html",
