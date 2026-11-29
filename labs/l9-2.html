@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Өмір детективтері: 3D зертхана</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="../css/lab-theme.css">
+<style>
+/* VOICE: warm, curious, a field lab for 9-year-olds; plain words, big targets
+   IDEA: a pond-side detective's case file — five stations, each one a piece of evidence (a star)
+   PICTURE: the working 3D egg and the live pond simulation are the pictures; real photos as evidence cards
+   COLOUR and TYPE: pond green field + egg-yolk accent on clean paper; Rubik headings, Nunito body
+   LAYOUT: green header band with station tabs, then one station at a time; stack below 760px */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f7f2,#0e1715);--ink:light-dark(#14211e,#e7efe9);--mute:light-dark(#4b5d58,#a9bbb5);
+--card:light-dark(#ffffff,#16231f);--line:light-dark(#dbe4de,#2a3a35);
+--pond:light-dark(#0f5c52,#0f4a42);--pond2:light-dark(#e2efe9,#183530);--yolk:#f2a51a;--yolkd:light-dark(#9a5e00,#ffc451);
+--ok:light-dark(#1f7a3e,#6fd896);--bad:light-dark(#b3261e,#ff8a80);--stage:light-dark(#eaf1ed,#122420)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Rubik,Nunito,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,5vw,46px)}h2{font-size:clamp(24px,3.4vw,32px)}h3{font-size:20px}
+p{margin:.4em 0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--yolk);outline-offset:2px}
+.top{background:var(--pond);color:#f2fbf7;padding:clamp(20px,3vw,36px) max(5vw,16px) 0}
+.topin{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;gap:12px 32px;align-items:flex-end;justify-content:space-between}
+.top p{color:#cfe9e1;max-width:56ch}
+.stars{display:flex;gap:6px;align-items:center;font-weight:800}
+.stars svg{width:30px;height:30px}
+.nav{max-width:1240px;margin:18px auto 0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.nav button{flex:none;border:0;background:transparent;color:#d6efe7;padding:12px 16px 14px;border-radius:14px 14px 0 0;font-weight:800;min-height:48px;display:flex;gap:8px;align-items:center}
+.nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.nav .dot{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.3)}
+.nav .dot.on{background:var(--yolk)}
+main{max-width:1240px;margin:auto;padding:clamp(20px,3vw,40px) max(5vw,16px) 40px}
+.st{display:none}.st.on{display:block;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.lead{color:var(--mute);max-width:68ch}
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px;margin-top:18px}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+.view{position:relative;background:radial-gradient(circle at 50% 40%,var(--card),var(--stage));border:1px solid var(--line);border-radius:22px;height:clamp(340px,52vw,520px);overflow:hidden}
+.view canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+.view .hint{position:absolute;left:14px;bottom:12px;font-size:14px;color:var(--mute);background:var(--card);padding:4px 10px;border-radius:99px;pointer-events:none}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.btn{border:2px solid var(--pond);background:var(--card);border-radius:14px;padding:10px 16px;min-height:46px;font-weight:800}
+.btn.main{background:var(--pond);color:#fff;border-color:var(--pond)}
+:root[data-theme=dark] .btn{border-color:#3fb59f}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .btn{border-color:#3fb59f}}
+.btn[disabled]{opacity:.45;cursor:default}
+.chip{border:1px solid var(--line);background:var(--pond2);border-radius:99px;padding:8px 14px;min-height:44px;font-weight:700}
+.chip.sel{background:var(--yolk);color:#231700;border-color:var(--yolk)}
+.chip.found{outline:2px solid var(--ok)}
+.info h3{color:var(--yolkd)}
+.ev{margin-top:16px;display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;align-items:center;font-size:15px;color:var(--mute)}
+.ev img{width:110px;height:110px;object-fit:cover;border-radius:14px}
+.note{font-size:15px;color:var(--mute);border-left:4px solid var(--yolk);padding-left:12px;margin-top:14px}
+.task{background:var(--pond2);border-radius:14px;padding:10px 14px;font-weight:800;margin-top:10px}
+.cap2{display:grid;grid-template-columns:1fr 1fr;text-align:center;font-weight:800;position:absolute;left:0;right:0;top:12px;pointer-events:none}
+.cap2 span{justify-self:center;background:var(--card);padding:4px 12px;border-radius:99px;font-size:15px}
+input[type=range]{width:100%;accent-color:var(--pond);height:36px}
+.q{margin-top:16px}
+.opts{display:grid;gap:8px;margin-top:8px}
+.opt{text-align:left;border:2px solid var(--line);background:var(--card);border-radius:14px;padding:12px 14px;min-height:48px;font-weight:700}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--card))}
+.opt.wrong{border-color:var(--bad)}
+.fb{margin-top:10px;font-weight:700}
+.fb.ok{color:var(--ok)}.fb.no{color:var(--bad)}
+/* 3D cards */
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.slots{max-width:760px;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:12px;margin:10px 0 18px}
+.slot{aspect-ratio:3/4;border:2px dashed var(--line);border-radius:18px;display:grid;place-items:center;color:var(--mute);font:700 28px Rubik,sans-serif;perspective:700px;position:relative}
+.deck{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px}
+.c3d{border:0;padding:0;background:none;perspective:700px;aspect-ratio:3/4;display:block;width:100%}
+.c3d .in,.slot .in{display:block;width:100%;height:100%;border-radius:18px;transform-style:preserve-3d;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .15s;box-shadow:0 10px 24px rgba(10,40,30,.22);background:var(--card);overflow:hidden;position:relative}
+.c3d img,.slot img{width:100%;height:100%;object-fit:cover;display:block}
+.slot .in{animation:flip .6s ease both}
+@keyframes flip{from{transform:rotateY(180deg) scale(.9)}to{transform:rotateY(0)}}
+.lab{position:absolute;left:0;right:0;bottom:0;padding:22px 10px 8px;background:linear-gradient(transparent,rgba(0,0,0,.75));color:#fff;font:700 15px/1.2 Nunito,sans-serif;text-align:left}
+.num{position:absolute;top:8px;left:8px;width:32px;height:32px;border-radius:50%;background:var(--yolk);color:#231700;display:grid;place-items:center;font:700 17px Rubik,sans-serif}
+.shake{animation:sh .4s}
+@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.done-card{background:var(--pond2);border-radius:18px;padding:14px 16px;margin-top:6px}
+.match{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:16px}
+.mcol h3{margin-bottom:10px}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:12px}
+.mc{border:3px solid transparent;border-radius:20px;padding:0;background:none;aspect-ratio:1;perspective:600px;position:relative}
+.mc .in{display:block;width:100%;height:100%;border-radius:17px;overflow:hidden;position:relative;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .15s;box-shadow:0 8px 18px rgba(10,40,30,.2)}
+.mc .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(10px) brightness(.9);transform:scale(1.2)}
+.mc .fg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.mc.sel{border-color:var(--yolk)}
+.mc.gone{opacity:.25;pointer-events:none}
+.pairs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:16px}
+.pair{display:grid;grid-template-columns:64px 64px minmax(0,1fr);gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px;font-weight:700}
+.pair img{width:64px;height:64px;border-radius:12px;object-fit:cover}
+.sort{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:12px}
+.sc{display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px}
+.sc img{width:72px;height:72px;border-radius:12px;object-fit:cover}
+.sc .row{margin:6px 0 0}
+.sc .chip{font-size:14px;min-height:44px}
+.sc.ok{border-color:var(--ok)}
+.cases{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
+@media(max-width:700px){.cases{grid-template-columns:repeat(2,minmax(0,1fr))}.match{grid-template-columns:minmax(0,1fr)}.mgrid{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}}
+.case{border:3px solid transparent;padding:0;border-radius:20px;background:var(--card);overflow:hidden;text-align:left;box-shadow:0 8px 18px rgba(10,40,30,.15);perspective:600px}
+.case img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.case span{display:block;padding:8px 12px;font-weight:800}
+.case.sel{border-color:var(--yolk)}
+.case.solved span{color:var(--ok)}
+.path{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.path span{background:var(--pond2);border-radius:99px;padding:4px 12px;font-size:15px;font-weight:700}
+.bigq{font:700 clamp(22px,3vw,28px)/1.2 Rubik,sans-serif;margin:8px 0}
+.clue{font-size:18px;font-style:italic;border-left:4px solid var(--pond);padding-left:12px}
+.cert{margin-top:22px;border-radius:22px;padding:24px;background:var(--pond);color:#f2fbf7;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center}
+.cert input{font:inherit;font-size:18px;padding:10px 12px;border-radius:12px;border:0;width:min(320px,100%);margin-top:8px}
+.cert .big{font:700 clamp(28px,4vw,40px) Rubik,sans-serif}
+@media(max-width:600px){.cert{grid-template-columns:minmax(0,1fr)}.slots{gap:6px}.slot{font-size:20px}.lab{font-size:13px;padding:18px 6px 6px}}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,140%);visibility:hidden;background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:16px;font-weight:800;transition:transform .35s;z-index:9;max-width:90vw;text-align:center}
+.toast.on{transform:translate(-50%,0);visibility:visible}
+details{margin-top:34px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 18px}
+summary{font-weight:800;cursor:pointer;min-height:32px}
+.fail{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:20px;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="topin">
+    <div>
+      <h1>Өмір детективтері</h1>
+      <p>3D зертхана · Жануарлар қалай көбейеді? Бес станциядан дәлел жинап, жұлдыз ал. Бесеуін жинасаң, «Жас биолог» атанасың.</p>
+    </div>
+    <div class="stars" id="stars" aria-label="Жұлдыздар"></div>
+  </div>
+  <nav class="nav" role="tablist" id="nav"></nav>
+</header>
+
+<main>
+<!-- 1. EGG -->
+<section class="st" id="st-egg">
+  <h2>Жұмыртқаның құпиясы</h2>
+  <p class="lead">Жұмыртқаны саусағыңмен айналдыр. «Қабығын аш» батырмасын бас та, ішіндегі бөліктерді түртіп зертте.</p>
+  <div class="grid">
+    <div class="view" id="eggView"><canvas id="eggCv"></canvas><span class="hint">Сүйреп айналдыр · бөлікті түрт</span><div class="fail">3D көрініс жүктелмеді. Интернетті тексеріп, бетті жаңарт.</div></div>
+    <div class="panel">
+      <div class="row">
+        <button class="btn main" id="eggOpen">Қабығын аш</button>
+        <button class="btn" id="eggSpin">Айналдыру</button>
+        <button class="btn" id="eggGame">Табу ойыны</button>
+      </div>
+      <div class="row" id="eggChips"></div>
+      <div class="task" id="eggTask" hidden></div>
+      <div class="info" id="eggInfo"><h3>Бөлікті таңда</h3><p>Жұмыртқаның қабығын түртсең, ол туралы білесің.</p></div>
+      <div class="ev"><img src="img/egg.jpg" alt="Табақшаға жарылған шикі тауық жұмыртқасы"><span>Нағыз жұмыртқамен салыстыр: сарыуызды, ақуызды және екі ақшыл халазаны тап.</span></div>
+      <p class="note">Дүкендегі жұмыртқа әдетте ұрықтанбаған, сондықтан одан балапан шықпайды.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 2. WATER -->
+<section class="st" id="st-water">
+  <h2>Неге суда?</h2>
+  <p class="lead">Бақа уылдырығының бір тобы тоған суында, екіншісі құрғақ құмда жатыр. Уақытты жылжытып, не болатынын бақыла.</p>
+  <div class="grid">
+    <div class="view" id="waterView"><canvas id="waterCv"></canvas><div class="cap2"><span>Тоған суы</span><span>Құрғақ құм</span></div><span class="hint">Бұл — модель (симуляция)</span><div class="fail">3D көрініс жүктелмеді. Интернетті тексеріп, бетті жаңарт.</div></div>
+    <div class="panel">
+      <button class="btn main" id="wPlay">Бақылауды бастау</button>
+      <label for="wRange" style="display:block;margin-top:14px;font-weight:800">Уақыт: <span id="wDay">басы</span></label>
+      <input type="range" id="wRange" min="0" max="100" value="0">
+      <p id="wStatus" aria-live="polite">Екі топ та бірдей: мөлдір қабықшаның ішінде қара ұрықтар.</p>
+      <div class="q" id="wQ" hidden>
+        <h3>Неліктен құрғақтағы уылдырық дамымады?</h3>
+        <div class="opts" id="wOpts"></div>
+        <p class="fb" id="wFb" aria-live="polite"></p>
+      </div>
+      <div class="ev"><img src="img/frog1.jpg" alt="Тоған суындағы бақа уылдырығы"><span>Нағыз бақа уылдырығы. Әр мөлдір шардың ортасында қара ұрық бар.</span></div>
+      <p class="note">Бақа уылдырығынан итшабақ шамамен 1–3 аптада шығады, бұл судың жылылығына байланысты. Нағыз уылдырықты құрғақта қалдыруға болмайды.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 3. CHAIN -->
+<section class="st" id="st-chain">
+  <h2>Өсу тізбегі</h2>
+  <p class="lead">Жануарды таңда. Карточкаларды даму ретімен түрт: алдымен ең бірінші кезеңді.</p>
+  <div class="tabs" id="chTabs"></div>
+  <div class="slots" id="chSlots"></div>
+  <p class="fb" id="chFb" aria-live="polite"></p>
+  <div class="deck" id="chDeck"></div>
+</section>
+
+<!-- 4. MATCH -->
+<section class="st" id="st-match">
+  <h2>Анасын тап</h2>
+  <p class="lead" id="mLead">Алдымен төлді түрт, сосын оның анасын түрт.</p>
+  <div class="match" id="mBoard">
+    <div class="mcol"><h3>Төлдер</h3><div class="mgrid" id="mYoung"></div></div>
+    <div class="mcol"><h3>Аналар</h3><div class="mgrid" id="mMom"></div></div>
+  </div>
+  <p class="fb" id="mFb" aria-live="polite"></p>
+  <div class="pairs" id="mPairs"></div>
+  <div id="mSort" hidden>
+    <h3 style="margin-top:26px">Енді топта: бұл жануар қалай көбейеді?</h3>
+    <div class="sort" id="mSortList"></div>
+    <p class="fb" id="sFb" aria-live="polite"></p>
+  </div>
+</section>
+
+<!-- 5. CASE -->
+<section class="st" id="st-case">
+  <h2>Құпия іс</h2>
+  <p class="lead">Құпия карточканы таңда. Кеңесті оқы да, сұрақтарға «Иә» не «Жоқ» деп жауап бер. Жануар қай топқа жатады?</p>
+  <p class="note" style="margin-top:6px">Көмекші сөздер: құстар, қосмекенділер, балықтар, бауырымен жорғалаушылар.</p>
+  <div class="cases" id="cCards"></div>
+  <div class="panel" id="cPanel" style="margin-top:16px" hidden>
+    <p class="clue" id="cClue"></p>
+    <div class="path" id="cPath"></div>
+    <p class="bigq" id="cQ"></p>
+    <div class="row" id="cBtns">
+      <button class="btn main" data-a="1">Иә</button>
+      <button class="btn" data-a="0">Жоқ</button>
+    </div>
+    <p class="fb" id="cFb" aria-live="polite"></p>
+  </div>
+
+  <div class="panel" style="margin-top:22px">
+    <h3>Қорғаушы тапсырмасы</h3>
+    <p>Теңіз жағасында тасбақаның ұясын таптың. Не істейсің?</p>
+    <div class="opts" id="pOpts"></div>
+    <p class="fb" id="pFb" aria-live="polite"></p>
+  </div>
+
+  <div class="cert">
+    <div>
+      <div class="big" id="certTitle">Жас биолог</div>
+      <p id="certTxt"></p>
+      <label for="certName" style="display:block;font-weight:800">Атыңды жаз:</label>
+      <input id="certName" maxlength="40" autocomplete="off">
+      <div class="row" id="selfRow" style="margin-top:14px">
+        <button class="chip" style="color:var(--ink)">Бәрін түсіндім</button>
+        <button class="chip" style="color:var(--ink)">Біразын түсіндім</button>
+        <button class="chip" style="color:var(--ink)">Көмек керек</button>
+      </div>
+      <p id="selfFb"></p>
+    </div>
+    <div class="stars" id="certStars"></div>
+  </div>
+</section>
+
+<details>
+  <summary>Мұғалімге</summary>
+  <p>Сынып 4–5 топқа бөлінеді, әр станцияға шамамен 6 минут беріледі. Бетті интерактивті тақтадан, планшеттен немесе телефоннан ашуға болады. 3D көрініс пен қаріптер интернеттен жүктеледі, сондықтан сабақ кезінде желі болуы керек.</p>
+  <p>«Неге суда?» станциясы — нақты тәжірибе емес, модель. Суреттер жасанды интеллект көмегімен жасалған иллюстрациялар, олардың биологиялық дәлдігі (аяқ саны, даму кезеңі) тексерілді. Бет жаңартылса, жиналған жұлдыздар өшеді.</p>
+</details>
+</main>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="../js/three-bc138621.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const ST=[['egg','Жұмыртқа'],['water','Неге суда?'],['chain','Өсу тізбегі'],['match','Анасын тап'],['case','Құпия іс']];
+const stars={};
+const starSvg=on=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" fill="${on?'#f2a51a':'none'}" stroke="${on?'#f2a51a':'currentColor'}" stroke-width="1.6" stroke-linejoin="round" opacity="${on?1:.55}"/></svg>`;
+let tT;
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>e.classList.remove('on'),2600)}
+function renderStars(){
+  const n=Object.keys(stars).length;
+  $('#stars').innerHTML=ST.map(([k])=>starSvg(stars[k])).join('')+`<span>${n}/5</span>`;
+  $('#certStars').innerHTML=ST.map(([k])=>starSvg(stars[k])).join('');
+  $$('#nav .dot').forEach((d,i)=>d.classList.toggle('on',!!stars[ST[i][0]]));
+  const nm=$('#certName').value.trim();
+  $('#certTitle').textContent=n===5?'Жас биолог':'Жас биолог болуға '+(5-n)+' жұлдыз қалды';
+  $('#certTxt').textContent=(nm?nm+', ':'')+'жиналған жұлдыз: '+n+' / 5.'+(n===5?' Құттықтаймыз! Сен барлық дәлелді таптың.':'');
+}
+function star(k){if(stars[k])return;stars[k]=1;renderStars();toast('Жұлдыз алдың! '+ST.find(s=>s[0]===k)[1])}
+$('#certName').addEventListener('input',renderStars);
+$$('#selfRow .chip').forEach((b,i)=>b.addEventListener('click',()=>{
+  $$('#selfRow .chip').forEach(c=>c.classList.toggle('sel',c===b));
+  $('#selfFb').textContent=['Тамаша! Үйдегілерге жануарлардың көбею жолдарын айтып бер.','Жақсы! Қай станцияны қайталағың келеді? Соны тағы ашып көр.','Мұғаліміңнен немесе досыңнан сұра. Сұрақ қою — нағыз ғалымның әдеті.'][i];
+}));
+
+/* ---------- navigation ---------- */
+$('#nav').innerHTML=ST.map(([k,n])=>`<button role="tab" data-k="${k}" aria-selected="false"><span class="dot"></span>${n}</button>`).join('');
+const views={};let cur='';
+function show(k){
+  if(!ST.some(s=>s[0]===k))k='egg';
+  cur=k;
+  $$('#nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.k===k));
+  $$('.st').forEach(s=>s.classList.toggle('on',s.id==='st-'+k));
+  if(views[k]&&views[k].init)views[k].init();
+}
+$$('#nav button').forEach(b=>b.addEventListener('click',()=>{location.hash=b.dataset.k;show(b.dataset.k)}));
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+
+/* ---------- 3D helpers ---------- */
+const has3D=!!window.THREE;
+function makeView(wrapSel,cvSel,cam0){
+  const wrap=$(wrapSel),cv=$(cvSel);
+  const r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+  r.setPixelRatio(Math.min(2,devicePixelRatio||1));
+  const sc=new THREE.Scene();
+  const cam=new THREE.PerspectiveCamera(35,1,.1,60);
+  sc.add(new THREE.HemisphereLight(0xffffff,0x6f8a80,.7));
+  const dl=new THREE.DirectionalLight(0xffffff,.65);dl.position.set(3,5,6);sc.add(dl);
+  const o={theta:cam0.theta,phi:cam0.phi,rad:cam0.rad,ty:cam0.ty||0};
+  function place(){cam.position.set(o.rad*Math.sin(o.phi)*Math.sin(o.theta),o.ty+o.rad*Math.cos(o.phi),o.rad*Math.sin(o.phi)*Math.cos(o.theta));cam.lookAt(0,o.ty,0)}
+  const ro=new ResizeObserver(()=>{const w=wrap.clientWidth,h=wrap.clientHeight;if(!w||!h)return;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()});
+  ro.observe(wrap);
+  let down=null,moved=0;
+  cv.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY};moved=0;cv.style.cursor='grabbing'});
+  window.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;moved+=Math.abs(dx)+Math.abs(dy);down={x:e.clientX,y:e.clientY};o.theta-=dx*.01;o.phi=Math.min(cam0.max||2.7,Math.max(cam0.min||.35,o.phi-dy*.01))});
+  const up=e=>{if(!down)return;down=null;cv.style.cursor='grab';if(moved<8&&o.onTap)o.onTap(e)};
+  window.addEventListener('pointerup',up);window.addEventListener('pointercancel',()=>{down=null});
+  const ray=new THREE.Raycaster(),v2=new THREE.Vector2();
+  o.hits=(e,objs)=>{const b=cv.getBoundingClientRect();v2.set((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);ray.setFromCamera(v2,cam);return ray.intersectObjects(objs,false)};
+  o.r=r;o.sc=sc;o.cam=cam;o.place=place;o.wrap=wrap;
+  return o;
+}
+function fail(sel){const f=$(sel+' .fail');if(f)f.style.display='grid'}
+
+/* ---------- 1. EGG ---------- */
+const PARTS=[
+ ['shell','Қабық','Қатты қабық ұрықты соққыдан және кебуден қорғайды. Оның өте ұсақ тесіктері арқылы ішке ауа өтеді.'],
+ ['white','Ақуыз','Ақуыз — мөлдір, жабысқақ зат. Ол ұрықты сумен және қоректік затпен қамтамасыз етеді, соққыдан жұмсартып сақтайды.'],
+ ['yolk','Сарыуыз','Сарыуыз — ұрықтың негізгі қорегі. Балапан өскен сайын сарыуыз азая береді.'],
+ ['disc','Ұрық дискісі','Сарыуыздағы кішкентай ақшыл дақ. Жұмыртқа ұрықтанса, балапан осы жерден дамиды.'],
+ ['air','Ауа камерасы','Жұмыртқаның доғал ұшындағы ауа қуысы. Балапан жұмыртқаны жарып шығар алдында осы ауамен алғаш тыныс алады.'],
+ ['chal','Халаза','Халаза — ақуыздан түзілген бұралған жіпшелер. Олар сарыуызды жұмыртқаның ортасында ұстап тұрады.']
+];
+views.egg={init(){
+  if(this.ok!==undefined)return; this.ok=has3D; if(!has3D){fail('#eggView');return}
+  const V=makeView('#eggView','#eggCv',{theta:.55,phi:1.25,rad:5.4});
+  const sc=V.sc;const plane=new THREE.Plane(new THREE.Vector3(0,0,-1),0);
+  let open=false,spin=false,sel=null,game=null;
+  const prof=s=>{const p=[];for(let i=0;i<=56;i++){const t=i/56*Math.PI,c=Math.cos(t);p.push(new THREE.Vector2(Math.max(.0005,Math.sin(t)*(1-.13*c)*s),-c*1.3*s))}return p};
+  const mats=[];const mk=(o,c)=>{const m=new THREE.MeshStandardMaterial(Object.assign({roughness:.6,metalness:0},o));if(c)mats.push(m);return m};
+  const objs=[];
+  const add=(geo,mat,part,clip)=>{const m=new THREE.Mesh(geo,mat);m.userData={part,clip};sc.add(m);objs.push(m);return m};
+  add(new THREE.LatheGeometry(prof(1),80),mk({color:0xe9c29a,side:THREE.DoubleSide,roughness:.8},1),'shell',1);
+  add(new THREE.LatheGeometry(prof(.965),80),mk({color:0xf3e6d3,side:THREE.BackSide},1),'shell',1);
+  add(new THREE.LatheGeometry(prof(.94),80),mk({color:0xfff2c2,transparent:true,opacity:.3,depthWrite:false,side:THREE.DoubleSide,roughness:.2},1),'white',1);
+  const air=add(new THREE.SphereGeometry(.42,40,20),mk({color:0xbfe3ff,transparent:true,opacity:.8,roughness:.2}),'air',0);
+  air.scale.set(1,.35,1);air.position.y=1.06;
+  const yolk=add(new THREE.SphereGeometry(.56,56,36),mk({color:0xf4a21b,roughness:.4,emissive:0x000000}),'yolk',0);yolk.position.y=-.08;
+  const disc=add(new THREE.CircleGeometry(.12,40),mk({color:0xfff6dd,side:THREE.DoubleSide}),'disc',0);disc.position.set(0,-.08,.568);disc.lookAt(0,-.08,2);
+  const tube=(a,b)=>{const pts=[];for(let i=0;i<=6;i++){const k=i/6;pts.push(new THREE.Vector3(Math.sin(k*9)*.05,a+(b-a)*k,Math.cos(k*9)*.05))}return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),48,.045,10,false)};
+  const cm=mk({color:0xfffbec,transparent:true,opacity:.95,roughness:.3});
+  add(tube(.46,.88),cm,'chal',0);add(tube(-.62,-1.1),cm,'chal',0);
+  const inner=objs.filter(o=>!o.userData.clip);inner.forEach(o=>o.visible=false);
+  const setOpen=v=>{open=v;mats.forEach(m=>{m.clippingPlanes=open?[plane]:[];m.needsUpdate=true});inner.forEach(o=>o.visible=open);V.r.localClippingEnabled=open;
+    $('#eggOpen').textContent=open?'Қабығын жап':'Қабығын аш';if(open)anim.to=.35+Math.round((V.theta-.35)/(2*Math.PI))*2*Math.PI};
+  const anim={to:null};
+  const highlight=p=>{objs.forEach(o=>{o.material.emissive&&o.material.emissive.setHex(o.userData.part===p?0x7a4a00:0x000000)})};
+  const chips=$('#eggChips');
+  chips.innerHTML=PARTS.map(p=>`<button class="chip" data-p="${p[0]}">${p[1]}</button>`).join('');
+  const select=p=>{sel=p;highlight(p);const d=PARTS.find(x=>x[0]===p);$('#eggInfo').innerHTML=`<h3>${d[1]}</h3><p>${d[2]}</p>`;$$('#eggChips .chip').forEach(c=>c.classList.toggle('sel',c.dataset.p===p))};
+  chips.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b||game)return;if(b.dataset.p!=='shell'&&!open)setOpen(true);select(b.dataset.p)});
+  $('#eggOpen').addEventListener('click',()=>setOpen(!open));
+  $('#eggSpin').addEventListener('click',()=>{spin=!spin;$('#eggSpin').textContent=spin?'Тоқтату':'Айналдыру'});
+  const nextTask=()=>{if(!game.length){game=null;$('#eggTask').textContent='Барлық бөлікті таптың! Жарайсың.';chips.style.opacity=1;star('egg');return}
+    $('#eggTask').textContent='Тап: '+PARTS.find(p=>p[0]===game[0])[1]};
+  $('#eggGame').addEventListener('click',()=>{
+    const rest=PARTS.slice(1).map(p=>p[0]).sort(()=>Math.random()-.5);game=['shell',...rest];
+    setOpen(false);$('#eggTask').hidden=false;chips.style.opacity=.35;$$('#eggChips .chip').forEach(c=>c.classList.remove('found','sel'));highlight(null);nextTask();
+  });
+  V.onTap=e=>{
+    const h=V.hits(e,objs.filter(o=>o.visible)).find(h=>!(open&&h.object.userData.clip&&h.point.z>.001));
+    if(!h)return;const p=h.object.userData.part;
+    if(game){
+      if(p===game[0]){game.shift();select(p);toast('Дұрыс: '+PARTS.find(x=>x[0]===p)[1]);if(p==='shell'&&!open)setOpen(true);nextTask()}
+      else{$('#eggTask').classList.add('shake');setTimeout(()=>$('#eggTask').classList.remove('shake'),400);toast('Бұл — '+PARTS.find(x=>x[0]===p)[1]+'. Тағы ізде!')}
+      return}
+    select(p);
+  };
+  this.loop=()=>{if(spin)V.theta+=.006;if(anim.to!==null){V.theta+=(anim.to-V.theta)*.08;if(Math.abs(anim.to-V.theta)<.01)anim.to=null}
+    V.place();V.r.render(sc,V.cam)};
+  this.V=V;
+}};
+
+/* ---------- 2. WATER ---------- */
+views.water={init(){
+  if(this.ok!==undefined)return;this.ok=has3D;if(!has3D){fail('#waterView');return}
+  const V=makeView('#waterView','#waterCv',{theta:0,phi:.95,rad:7.2,min:.5,max:1.35,ty:-.1});
+  const sc=V.sc,M=(o)=>new THREE.MeshStandardMaterial(Object.assign({roughness:.5},o));
+  const dish=(x,fill,fh)=>{const g=new THREE.Group();g.position.x=x;
+    const wall=new THREE.Mesh(new THREE.CylinderGeometry(1.32,1.22,.6,56,1,true),M({color:0xdfe9f0,transparent:true,opacity:.35,side:THREE.DoubleSide,roughness:.1}));wall.position.y=0;
+    const base=new THREE.Mesh(new THREE.CylinderGeometry(1.22,1.22,.04,56),M({color:0xcfd8dc}));base.position.y=-.3;
+    const f=new THREE.Mesh(new THREE.CylinderGeometry(1.24,1.22,fh,56),fill);f.position.y=-.28+fh/2;
+    g.add(wall,base,f);sc.add(g);return g};
+  dish(-1.6,M({color:0x5aa6b8,transparent:true,opacity:.55,roughness:.1,depthWrite:false}),.46);
+  dish(1.6,M({color:0xd9b77c,roughness:.95}),.16);
+  const pos=[[0,0],[.42,.05],[-.4,.08],[.2,.38],[-.2,-.38],[.22,-.36],[-.22,.37]];
+  const mkSpawn=(cx,y)=>pos.map(([px,pz],i)=>{
+    const jm=M({color:0xe4f2ea,transparent:true,opacity:.45,roughness:.1,depthWrite:false});
+    const jelly=new THREE.Mesh(new THREE.SphereGeometry(.2,28,18),jm);
+    const em=M({color:0x1d1a14,roughness:.6});
+    const body=new THREE.Mesh(new THREE.SphereGeometry(.075,20,14),em);
+    const tail=new THREE.Mesh(new THREE.SphereGeometry(.07,16,10),M({color:0x3a3324,transparent:true,opacity:.85}));
+    tail.position.x=-.12;tail.scale.set(0,0,0);
+    const tad=new THREE.Group();tad.add(body,tail);
+    const g=new THREE.Group();g.add(jelly,tad);g.position.set(cx+px*.95,y,pz*.95);sc.add(g);
+    return {g,jelly,jm,tad,body,em,tail,home:g.position.clone(),a0:i/7*Math.PI*2,sp:.5+Math.random()*.4}});
+  const W=mkSpawn(-1.6,.08),D=mkSpawn(1.6,-.05);
+  let p=0,play=false,t0=0,asked=false;const cJ=new THREE.Color(0xe4f2ea),cDry=new THREE.Color(0x9a7b52),cE=new THREE.Color(0x1d1a14),cGrey=new THREE.Color(0x6b6256);
+  const days=['басы','1 апта шамасы','2 апта шамасы','итшабақтар жүзіп жүр'];
+  const status=()=>{$('#wDay').textContent=p<.05?days[0]:p<.5?days[1]:p<.8?days[2]:days[3];
+    $('#wStatus').textContent=p<.05?'Екі топ та бірдей: мөлдір қабықшаның ішінде қара ұрықтар.':p<.4?'Суда ұрықтар өсіп, ұзарып келеді. Құмдағы уылдырық кеуіп, кішірейіп барады.':p<.72?'Судағы ұрықтардың құйрығы пайда болды. Құмдағылар өсуін тоқтатты.':'Суда итшабақтар шығып, жүзіп жүр. Құрғақта уылдырық кеуіп қалды.';
+    if(p>=.99&&!asked){asked=true;$('#wQ').hidden=false}};
+  const set=v=>{p=v;$('#wRange').value=Math.round(p*100);status()};
+  $('#wRange').addEventListener('input',e=>{play=false;set(e.target.value/100)});
+  $('#wPlay').addEventListener('click',()=>{if(p>=.99)set(0);play=true;t0=performance.now()-p*9000});
+  const opts=[['Уылдырықтың қатты қабығы жоқ, ол тез кеуіп қалады',1],['Оған күн сәулесі жетпеді',0],['Ол тым ауыр болды',0]];
+  $('#wOpts').innerHTML=opts.map((o,i)=>`<button class="opt" data-i="${i}">${o[0]}</button>`).join('');
+  $('#wOpts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;const ok=opts[b.dataset.i][1];
+    b.classList.add(ok?'right':'wrong');const f=$('#wFb');f.className='fb '+(ok?'ok':'no');
+    f.textContent=ok?'Дұрыс! Уылдырық тек жұмсақ, сілемейлі қабықшамен қапталған. Сондықтан бақа мен балық уылдырығын суға шашады. Құс пен тасбақа жұмыртқасының қабығы қатты не тығыз, ол ұрықты кебуден сақтайды. Сол себепті олар жұмыртқасын құрлыққа салады.':'Қайта ойлан: құмдағы уылдырыққа не болды? Ол кішірейіп, кеуіп қалды.';
+    if(ok)star('water')});
+  const cl=x=>Math.min(1,Math.max(0,x));
+  this.loop=(now)=>{
+    if(play){set(cl((now-t0)/9000));if(p>=1)play=false}
+    const tm=now/1000;
+    W.forEach(s=>{const grow=cl(p/.4),tailk=cl((p-.35)/.35),out=cl((p-.72)/.28);
+      s.body.scale.set(1+grow*.7,1,1);s.tail.scale.set(tailk*3.2,tailk*.6,tailk*.25);s.tail.position.x=-.12-tailk*.13;
+      s.jm.opacity=.45*(1-out*.85);
+      const a=s.a0+tm*s.sp,rx=Math.cos(a)*.78,rz=Math.sin(a)*.78;
+      s.tad.position.set((rx-(s.home.x+1.6))*out,0.05*out,(rz-s.home.z)*out);
+      s.tad.rotation.y=out>0?-(a+Math.PI/2)*out:0;
+      s.tail.rotation.y=Math.sin(tm*(4+out*10)+s.a0)*.35*tailk});
+    D.forEach(s=>{const k=cl(p/.6);s.jelly.scale.setScalar(1-.55*k);s.jm.color.copy(cJ).lerp(cDry,k);s.jm.opacity=.45+.4*k;
+      s.em.color.copy(cE).lerp(cGrey,k);s.body.scale.setScalar(1-.25*k)});
+    V.place();V.r.render(sc,V.cam)};
+  this.V=V;
+}};
+
+/* ---------- 3. CHAIN ---------- */
+const CH={
+ beetle:{n:'Қоңыз',s:[['beetle1','Жұмыртқа'],['beetle2','Дернәсіл'],['beetle3','Қуыршақ'],['beetle4','Ересек қоңыз']],f:'Қоңыздың дернәсілі анасына мүлде ұқсамайды. Ол топырақта өсіп, қуыршаққа айналады, ал қуыршақтың ішінде ересек қоңыз түзіледі.'},
+ fish:{n:'Мөңке балық',s:[['fish1','Уылдырық'],['fish2','Дернәсіл'],['fish3','Шабақ'],['fish4','Ересек балық']],f:'Балықтың дернәсілі алғашқы күндері қарнындағы сарыуыз қапшығымен қоректенеді. Кейін шабаққа, одан ересек балыққа айналады.'},
+ frog:{n:'Бақа',s:[['frog1','Уылдырық'],['frog2','Итшабақ'],['frog3','Аяқты итшабақ'],['frog4','Жас бақа']],f:'Итшабақ суда желбезекпен тыныс алады. Алдымен артқы аяқтары, сосын алдыңғы аяқтары өседі. Құйрығы біртіндеп жоғалып, жас бақа ересек бақаға айналады.'},
+ turtle:{n:'Тасбақа',s:[['turtle1','Ана жұмыртқа салады'],['turtle2','Жұмыртқадан шығу'],['turtle3','Ересек тасбақа']],f:'Тасбақаның баласы анасына ұқсап туады. Жұмыртқаны жарып шыққан кішкентай тасбақа бірден теңізге қарай жүгіреді.'}
+};
+const chDone={};let chK='beetle',chPos=0,chOrder=[];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function chRender(){
+  $('#chTabs').innerHTML=Object.entries(CH).map(([k,v])=>`<button class="chip ${k===chK?'sel':''} ${chDone[k]?'found':''}" data-k="${k}">${v.n}${chDone[k]?' ✓':''}</button>`).join('');
+  const s=CH[chK].s;$('#chSlots').style.setProperty('--n',s.length);
+  $('#chSlots').innerHTML=s.map((x,i)=>i<chPos?`<div class="slot"><span class="in"><img src="img/${x[0]}.jpg" alt="${x[1]}"><span class="num">${i+1}</span><span class="lab">${x[1]}</span></span></div>`:`<div class="slot">${i+1}</div>`).join('');
+  $('#chDeck').innerHTML=chOrder.filter(i=>i>=chPos).map(i=>`<button class="c3d tilt" data-i="${i}" aria-label="Карточка"><span class="in"><img src="img/${s[i][0]}.jpg" alt=""></span></button>`).join('');
+  if(chPos>=s.length){$('#chFb').className='fb ok';$('#chFb').innerHTML='Тізбек дайын! '+CH[chK].f}
+}
+function chStart(k){chK=k;chPos=0;chOrder=shuffle(CH[k].s.map((_,i)=>i));$('#chFb').textContent='';chRender()}
+$('#chTabs').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)chStart(b.dataset.k)});
+$('#chDeck').addEventListener('click',e=>{const b=e.target.closest('.c3d');if(!b)return;const i=+b.dataset.i;
+  if(i===chPos){chPos++;$('#chFb').textContent='';if(chPos>=CH[chK].s.length){chDone[chK]=1;if(Object.keys(chDone).length===4)star('chain')}chRender()}
+  else{b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),400);$('#chFb').className='fb no';$('#chFb').textContent='Әзірге емес. Бұдан бұрын қандай кезең болады?'}});
+views.chain={init(){if(!this.d){this.d=1;chStart('beetle')}}};
+
+/* ---------- 4. MATCH ---------- */
+const MT=[
+ ['cow','Сиыр','бұзау',1],['horse','Бие','құлын',1],['saiga','Ақбөкен','лақ',1],['dolphin','Дельфин','дельфиннің төлі',1],
+ ['turtle','Тасбақа','кішкентай тасбақа',0,'turtle3','turtle2'],['fish','Мөңке','шабақ',0,'fish4','fish3'],['beetle','Қоңыз','дернәсіл',0,'beetle4','beetle2']];
+const mImg=(m,y)=>y?(m[5]||m[0]+'_y'):(m[4]||m[0]+'_m');
+let mSel=null;const mDone={},sDone={};
+const mCard=(m,y)=>`<button class="mc tilt" data-k="${m[0]}" data-y="${y}" aria-label="${y?'Төл':m[1]}"><span class="in"><img class="bg" src="img/${mImg(m,y)}.jpg" alt=""><img class="fg" src="img/${mImg(m,y)}.jpg" alt="">${y?'':`<span class="lab">${m[1]}</span>`}</span></button>`;
+function mRender(){
+  $('#mYoung').innerHTML=shuffle(MT).map(m=>mCard(m,1)).join('');
+  $('#mMom').innerHTML=shuffle(MT).map(m=>mCard(m,0)).join('');
+}
+function mClick(e){const b=e.target.closest('.mc');if(!b)return;const y=b.dataset.y==='1',k=b.dataset.k;
+  if(y){$$('#mYoung .mc').forEach(c=>c.classList.toggle('sel',c===b));mSel=k;return}
+  if(!mSel){toast('Алдымен төлді таңда');return}
+  if(mSel===k){mDone[k]=1;$$(`.mc[data-k="${k}"]`).forEach(c=>{c.classList.add('gone');c.classList.remove('sel')});
+    const m=MT.find(x=>x[0]===k);$('#mPairs').insertAdjacentHTML('beforeend',`<div class="pair"><img src="img/${mImg(m,0)}.jpg" alt=""><img src="img/${mImg(m,1)}.jpg" alt=""><span>${m[1]} — ${m[2]}</span></div>`);
+    $('#mFb').className='fb ok';$('#mFb').textContent=m[0]==='beetle'?'Дұрыс! Қоңыздың дернәсілі анасына мүлде ұқсамайды, бірақ одан ересек қоңыз өседі.':'Дұрыс! '+m[1]+' мен '+m[2]+'.';
+    mSel=null;if(Object.keys(mDone).length===MT.length)sortStart()}
+  else{b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),400);$('#mFb').className='fb no';$('#mFb').textContent='Бұл оның анасы емес. Түсіне, денесіне, аяғына қара.'}}
+$('#mBoard').addEventListener('click',mClick);
+function sortStart(){$('#mSort').hidden=false;$('#mLead').textContent='Барлық жұпты таптың! Енді төменде жануарларды топқа бөл.';
+  $('#mSortList').innerHTML=shuffle(MT).map(m=>`<div class="sc" data-k="${m[0]}"><img src="img/${mImg(m,0)}.jpg" alt=""><div><b>${m[1]}</b><div class="row"><button class="chip" data-a="1">Төлдейді</button><button class="chip" data-a="0">Жұмыртқа не уылдырық салады</button></div></div></div>`).join('');
+  $('#mSort').scrollIntoView({behavior:'smooth',block:'start'})}
+$('#mSortList').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const c=b.closest('.sc'),m=MT.find(x=>x[0]===c.dataset.k);
+  const ok=+b.dataset.a===m[3];const f=$('#sFb');
+  if(ok){c.classList.add('ok');sDone[m[0]]=1;c.querySelectorAll('.chip').forEach(x=>x.disabled=true);b.classList.add('sel');
+    f.className='fb ok';f.textContent=m[0]==='dolphin'?'Дұрыс! Дельфин суда тұрса да балық емес: ол төлдейді және төлін сүтімен асырайды.':m[3]?'Дұрыс! '+m[1]+' төлдейді және төлін сүтімен асырайды.':'Дұрыс! '+m[1]+' жұмыртқа немесе уылдырық салады.';
+    if(Object.keys(sDone).length===MT.length){f.textContent='Барлығы дұрыс! Сүтқоректілер төлдейді, ал басқалары жұмыртқа не уылдырық салады.';star('match')}}
+  else{c.classList.add('shake');setTimeout(()=>c.classList.remove('shake'),400);f.className='fb no';f.textContent='Қайта ойлан: '+m[1]+' төлін сүтімен асырай ма?'}});
+views.match={init(){if(!this.d){this.d=1;mRender()}}};
+
+/* ---------- 5. CASE ---------- */
+const TREE={q1:['Ол жұмыртқа сала ма?','q2','q3'],q2:['Оның терісі қауырсынды ма?','L:Құстар','L:Бауырымен жорғалаушылар'],q3:['Ол уылдырық шаша ма?','q4','L:Сүтқоректілер болуы мүмкін (олар төлдейді)'],q4:['Ол бүкіл тіршілігін суда өткізе ме?','L:Балықтар','L:Қосмекенділер']};
+const CASES=[
+ ['cover','Құпия іс 1','Мен ұя саламын. Денем қауырсынмен жабылған. Жұмыртқамды басып, жылытамын.','Құстар'],
+ ['turtle1','Құпия іс 2','Мен жұмыртқамды құмға көмемін. Терім қабыршақты, қауырсыным жоқ.','Бауырымен жорғалаушылар'],
+ ['fish4','Құпия іс 3','Мен суға уылдырық шашамын. Өмір бойы судан шықпаймын, желбезекпен тыныс аламын.','Балықтар'],
+ ['frog4','Құпия іс 4','Уылдырығымды суға шашамын. Ересек болғанда құрлыққа да шығамын.','Қосмекенділер']];
+const cSolved={};let cI=-1,cNode='q1',cTrail=[];
+$('#cCards').innerHTML=CASES.map((c,i)=>`<button class="case tilt" data-i="${i}"><img src="img/${c[0]}.jpg" alt=""><span>${c[1]}</span></button>`).join('');
+function cRender(){
+  $$('#cCards .case').forEach((b,i)=>{b.classList.toggle('sel',i===cI);b.classList.toggle('solved',!!cSolved[i]);b.querySelector('span').textContent=cSolved[i]?CASES[i][3]:CASES[i][1]});
+  if(cI<0)return;$('#cPanel').hidden=false;$('#cClue').textContent='Кеңес: «'+CASES[cI][2]+'»';
+  $('#cPath').innerHTML=cTrail.map(t=>`<span>${t}</span>`).join('');
+  const leaf=cNode.startsWith('L:');$('#cBtns').hidden=leaf;
+  if(!leaf){$('#cQ').textContent=TREE[cNode][0];$('#cFb').textContent='';return}
+  const g=cNode.slice(2),ok=g===CASES[cI][3];$('#cQ').textContent=g;const f=$('#cFb');
+  if(ok){cSolved[cI]=1;f.className='fb ok';f.textContent='Іс ашылды! Бұл жануар '+g.toLowerCase()+' тобына жатады.';if(Object.keys(cSolved).length===4)star('case');
+    $$('#cCards .case')[cI].querySelector('span').textContent=g;$$('#cCards .case')[cI].classList.add('solved')}
+  else{f.className='fb no';f.innerHTML='Кеңеспен сәйкес келмейді. Кеңесті қайта оқып, басынан бастап көр. <button class="btn" id="cRe" style="margin-top:8px">Қайта бастау</button>';
+    $('#cRe').addEventListener('click',()=>{cNode='q1';cTrail=[];cRender()})}
+}
+$('#cCards').addEventListener('click',e=>{const b=e.target.closest('.case');if(!b)return;cI=+b.dataset.i;cNode='q1';cTrail=[];cRender();$('#cPanel').scrollIntoView({behavior:'smooth',block:'nearest'})});
+$('#cBtns').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||cNode.startsWith('L:'))return;const a=b.dataset.a==='1';
+  cTrail.push(TREE[cNode][0]+' — '+(a?'Иә':'Жоқ'));cNode=TREE[cNode][a?1:2];cRender()});
+const PO=[['Жұмыртқаларды үйге алып кетемін',0],['Ұяны бұзбаймын, үлкендерге не қорық қызметкерлеріне хабарлаймын',1],['Құмды қазып, тасбақа балапандарын көремін',0]];
+$('#pOpts').innerHTML=PO.map((o,i)=>`<button class="opt" data-i="${i}">${o[0]}</button>`).join('');
+$('#pOpts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;const ok=PO[b.dataset.i][1];b.classList.add(ok?'right':'wrong');const f=$('#pFb');f.className='fb '+(ok?'ok':'no');
+  f.textContent=ok?'Дұрыс! Жұмыртқаны ұстауға, ұяны қазуға болмайды. Қорықтарда жануарлар мен өсімдіктерге зиян келтіруге тыйым салынған. Адамдар жануарларды қорғауға міндетті.':'Олай етсек, тасбақа балапандары шықпай қалуы мүмкін. Басқа жауапты таңда.'});
+
+/* ---------- tilt + loop ---------- */
+document.addEventListener('pointermove',e=>{const t=e.target.closest&&e.target.closest('.tilt');$$('.tilt .in').forEach(i=>{if(!t||!t.contains(i)){i.style.removeProperty('--rx');i.style.removeProperty('--ry')}});
+  if(!t||e.pointerType!=='mouse')return;const b=t.getBoundingClientRect(),x=(e.clientX-b.left)/b.width-.5,y=(e.clientY-b.top)/b.height-.5;const i=t.querySelector('.in')||t;i.style.setProperty('--ry',x*18+'deg');i.style.setProperty('--rx',-y*18+'deg')});
+function loop(now){const v=views[cur];if(v&&v.loop)v.loop(now);requestAnimationFrame(loop)}
+renderStars();show(location.hash.slice(1)||'egg');requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Қоңыз қалай дамиды? 3D зертхана</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="../css/lab-theme.css">
+<style>
+/* VOICE: a real lab worksheet for 9-year-olds — calm steps, short sentences, big targets
+   IDEA: a soil box under a magnifier; the beetle's whole life grows on one 3D stage
+   PICTURE: the live 3D stage model with a wooden ruler; a life timeline where the larva fills almost all of it
+   COLOUR and TYPE: dark soil brown field, larva cream, pupa amber accent; Rubik headings, Nunito body
+   LAYOUT: soil header, 3D view + stage panel, then numbered lab steps one under another; stack below 760px */
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f3ee,#14110e);--ink:light-dark(#1d1712,#efe8df);--mute:light-dark(#5e5248,#b9ab9d);
+--card:light-dark(#ffffff,#1e1914);--line:light-dark(#e3dbd0,#3a3028);--soil:#2f2219;--soil2:light-dark(#efe6da,#2a221b);
+--amb:#e09a2b;--ambd:light-dark(#8f5600,#ffc061);--ok:light-dark(#1f7a3e,#6fd896);--bad:light-dark(#b3261e,#ff8a80);--stage:light-dark(#ece4d8,#1a1511)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Rubik,Nunito,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,5vw,46px)}h2{font-size:clamp(22px,3vw,28px)}h3{font-size:20px}
+p{margin:.4em 0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--amb);outline-offset:2px}
+.top{background:var(--soil);color:#f6ede2;padding:clamp(20px,3vw,36px) max(5vw,16px)}
+.top .in{max-width:1240px;margin:auto}
+.top p{color:#d9c8b6;max-width:62ch}
+.meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 28px;margin-top:16px;max-width:900px;font-size:15px;color:#e8dccd}
+.meta b{color:#ffc061;display:block;font-size:13px}
+@media(max-width:600px){.meta{grid-template-columns:minmax(0,1fr)}}
+main{max-width:1240px;margin:auto;padding:clamp(20px,3vw,36px) max(5vw,16px) 40px}
+.grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:22px}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+.view{position:relative;background:radial-gradient(circle at 50% 35%,var(--card),var(--stage));border:1px solid var(--line);border-radius:22px;height:clamp(340px,50vw,520px);overflow:hidden}
+.view canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+.tag{position:absolute;left:14px;top:12px;background:var(--card);border-radius:99px;padding:4px 12px;font-weight:800;font-size:15px;pointer-events:none}
+.hint{position:absolute;left:14px;bottom:12px;font-size:14px;color:var(--mute);background:var(--card);padding:4px 10px;border-radius:99px;pointer-events:none}
+.fail{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:20px;color:var(--mute)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.btn{border:2px solid var(--soil);background:var(--card);border-radius:14px;padding:10px 16px;min-height:46px;font-weight:800}
+:root[data-theme=dark] .btn{border-color:var(--amb)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .btn{border-color:var(--amb)}}
+.btn.main{background:var(--soil);color:#fff;border-color:var(--soil)}
+.btn.on{background:var(--amb);border-color:var(--amb);color:#241500}
+.stages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.sb{border:2px solid var(--line);background:var(--soil2);border-radius:14px;padding:8px 6px;min-height:56px;font-weight:800;font-size:14px;line-height:1.15}
+.sb span{display:block;font:700 18px Rubik,sans-serif;color:var(--ambd)}
+.sb.on{border-color:var(--amb);background:var(--amb);color:#241500}.sb.on span{color:#241500}
+.info h3{color:var(--ambd);margin-top:6px}
+.facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:15px;margin-top:10px}
+.facts dt{color:var(--mute)}.facts dd{margin:0;font-weight:800}
+.tl{margin-top:16px}
+.tlbar{display:flex;height:34px;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.tlbar div{display:grid;place-items:center;font-size:13px;font-weight:800;color:#241500;white-space:nowrap;overflow:hidden;transition:outline .2s}
+.tlbar .cur{outline:3px solid var(--ink);outline-offset:-3px}
+.tlkey{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--mute);margin-top:6px}
+.tlkey i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.step{margin-top:34px}
+.step>p{color:var(--mute);max-width:70ch}
+table{width:100%;border-collapse:collapse;margin-top:12px;background:var(--card);border-radius:18px;overflow:hidden;border:1px solid var(--line)}
+th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:14px;color:var(--mute);background:var(--soil2)}
+td b{font-size:16px}
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+.seg button{border:1px solid var(--line);background:var(--soil2);border-radius:10px;padding:6px 10px;min-height:44px;font-weight:700;font-size:15px}
+.seg button.sel{background:var(--amb);border-color:var(--amb);color:#241500}
+td.ok .seg button.sel{background:var(--ok);border-color:var(--ok);color:#fff}
+td.no .seg button.sel{background:var(--bad);border-color:var(--bad);color:#fff}
+.fb{margin-top:10px;font-weight:700}.fb.ok{color:var(--ok)}.fb.no{color:var(--bad)}
+.slots{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:14px 0;max-width:900px}
+.slot{aspect-ratio:1;border:2px dashed var(--line);border-radius:16px;display:grid;place-items:center;color:var(--mute);font:700 22px Rubik,sans-serif;position:relative;overflow:hidden;perspective:600px}
+.slot .in{position:absolute;inset:0;animation:flip .55s ease both;background:var(--stage)}
+@keyframes flip{from{transform:rotateY(180deg) scale(.9)}}
+.slot img,.tc img{width:100%;height:100%;object-fit:cover;display:block}
+.lab{position:absolute;left:0;right:0;bottom:0;padding:16px 6px 6px;background:linear-gradient(transparent,rgba(0,0,0,.75));color:#fff;font:700 13px/1.15 Nunito,sans-serif}
+.deck{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px;max-width:900px}
+.tc{border:0;padding:0;border-radius:16px;overflow:hidden;aspect-ratio:1;background:var(--stage);box-shadow:0 8px 18px rgba(40,25,10,.2);transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .15s}
+@media(max-width:600px){.slots{grid-template-columns:repeat(3,minmax(0,1fr))}.stack thead{display:none}.stack tr{display:grid;padding:10px}.stack td{border:0;padding:4px 0}.stack td::before{content:attr(data-l);display:block;font-size:13px;color:var(--mute)}}
+.shake{animation:sh .4s}@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.sent{font-size:19px;line-height:2.3;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 20px;margin-top:12px}
+.blank{display:inline-block;min-width:110px;min-height:40px;border:0;border-bottom:3px solid var(--amb);background:var(--soil2);border-radius:8px 8px 0 0;padding:0 10px;font-weight:800;vertical-align:middle;line-height:40px}
+.blank.ok{border-color:var(--ok)}.blank.no{border-color:var(--bad)}
+.bank{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.word{border:2px solid var(--soil);background:var(--card);border-radius:12px;padding:8px 14px;min-height:44px;font-weight:800}
+.word.used{opacity:.3;pointer-events:none}
+.qs{display:grid;gap:16px;margin-top:12px}
+.opts{display:grid;gap:8px;margin-top:8px}
+.opt{text-align:left;border:2px solid var(--line);background:var(--card);border-radius:14px;padding:12px 14px;min-height:48px;font-weight:700}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--card))}
+.opt.wrong{border-color:var(--bad)}
+.report{margin-top:34px;border-radius:22px;padding:24px;background:var(--soil);color:#f6ede2}
+.report input{font:inherit;font-size:18px;padding:10px 12px;border-radius:12px;border:0;width:min(320px,100%);margin-top:6px}
+.score{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}
+@media(max-width:600px){.score{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.score div{background:rgba(255,255,255,.08);border-radius:14px;padding:10px 12px;font-size:14px;color:#d9c8b6}
+.score b{display:block;font:700 26px Rubik,sans-serif;color:#ffc061}
+.report .btn{border-color:#ffc061;background:#ffc061;color:#241500}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,140%);visibility:hidden;background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:16px;font-weight:800;transition:transform .35s;z-index:9;max-width:90vw;text-align:center}
+.toast.on{transform:translate(-50%,0);visibility:visible}
+details{margin-top:30px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 18px}
+summary{font-weight:800;cursor:pointer;min-height:32px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <p style="color:#ffc061;font-weight:800;margin:0 0 6px">Зертханалық жұмыс · 3D</p>
+  <h1>Қоңыз қалай дамиды?</h1>
+  <p>Мүйізтұмсық қоңыздың өмірін жұмыртқадан ересек жәндікке дейін бақыла: жұмыртқа → дернәсіл → қуыршақ → ересек жәндік.</p>
+  <div class="meta">
+    <div><b>Мақсаты</b>Қоңыздың даму кезеңдерін бақылап, әр кезеңнің ерекшелігін анықтау.</div>
+    <div><b>Құрал-жабдық</b>3D модель, лупа, сызғыш, бақылау кестесі.</div>
+  </div>
+</div></header>
+
+<main>
+<section>
+  <h2>1-қадам. Бақыла</h2>
+  <div class="grid" style="margin-top:14px">
+    <div>
+      <div class="view" id="view"><canvas id="cv"></canvas><span class="tag" id="tag">1. Жұмыртқа</span><span class="hint">Сүйреп айналдыр</span><div class="fail">3D көрініс жүктелмеді. Интернетті тексеріп, бетті жаңарт.</div></div>
+      <div class="tl">
+        <div class="tlbar" id="tlbar"></div>
+        <div class="tlkey" id="tlkey"></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="row">
+        <button class="btn main" id="play">Дамуын көрсет</button>
+        <button class="btn" id="ruler">Сызғыш</button>
+        <button class="btn" id="lupa">Лупа</button>
+      </div>
+      <div class="stages" id="stages"></div>
+      <div class="info" id="info"></div>
+    </div>
+  </div>
+</section>
+
+<section class="step">
+  <h2>2-қадам. Өлше және кестені толтыр</h2>
+  <p>Жоғарыдағы кезеңді таңда да, «Сызғыш» батырмасын бас. Ұзындығын сызғыштан оқы. Сосын әр кезеңді бақылап, кестедегі жауапты таңда.</p>
+  <table class="stack" id="tbl"><thead><tr><th>Кезең</th><th>Ұзындығы</th><th>Қозғала ма?</th><th>Ұша ала ма?</th><th>Қайда тұрады?</th></tr></thead><tbody></tbody></table>
+  <div class="row"><button class="btn main" id="tblCheck">Кестені тексеру</button></div>
+  <p class="fb" id="tblFb" aria-live="polite"></p>
+</section>
+
+<section class="step">
+  <h2>3-қадам. Ретін қой</h2>
+  <p>Даму кезеңдерін бірінен соң бірін түрт: алдымен ең бірінші кезеңді.</p>
+  <div class="slots" id="slots"></div>
+  <p class="fb" id="ordFb" aria-live="polite"></p>
+  <div class="deck" id="deck"></div>
+</section>
+
+<section class="step">
+  <h2>4-қадам. Қорытынды жаса</h2>
+  <p>Сөзді түрт, ол бірінші бос орынға түседі. Қате қойсаң, бос орынды түртіп, сөзді қайтар.</p>
+  <div class="sent" id="sent"></div>
+  <div class="bank" id="bank"></div>
+  <div class="row"><button class="btn main" id="sentCheck">Қорытындыны тексеру</button></div>
+  <p class="fb" id="sentFb" aria-live="polite"></p>
+</section>
+
+<section class="step">
+  <h2>5-қадам. Сұрақтарға жауап бер</h2>
+  <div class="qs" id="qs"></div>
+</section>
+
+<section class="report">
+  <h2>Зертханалық жұмыстың нәтижесі</h2>
+  <label for="nm" style="display:block;margin-top:12px;font-weight:800">Оқушының аты:</label>
+  <input id="nm" maxlength="40" autocomplete="off">
+  <div class="score" id="score"></div>
+  <p id="verdict"></p>
+  <div class="row"><button class="btn" id="copy">Есепті көшіру</button></div>
+  <p id="copyFb" style="color:#d9c8b6;font-size:15px"></p>
+</section>
+
+<details>
+  <summary>Мұғалімге</summary>
+  <p>Жұмыс 20–25 минутқа арналған, оны жеке не жұппен орындауға болады. «Есепті көшіру» батырмасы оқушының нәтижесін мәтін етіп көшіреді, оны чатқа не құжатқа қоюға болады.</p>
+  <p>3D модельдер жеңілдетілген, бірақ пішіні мен өлшемдері шынайыға жақын. Мүйізтұмсық қоңыздың дернәсілі 6–10 см-ге дейін өседі, 2–4 жыл өмір сүреді, ол үш сатыдан өтіп, түлеу арқылы өседі. Қуыршақ кезеңі шамамен 1–2 айға созылады. Мерзімдер ауа райына байланысты өзгереді. 3D көрініс интернеттен жүктеледі.</p>
+</details>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="../js/three-bc138621.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+let tT;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>e.classList.remove('on'),2600)}
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- stage data (lengths in cm) ---------- */
+const STG=[
+ {n:'Жұмыртқа',s:'Жұмыртқа',len:.4,ruler:1,size:1.6,t:'Ұрғашы қоңыз жұмыртқаларын шіріген ағашқа, шіріндіге немесе қиға салады. Шамамен бір айдан соң жұмыртқадан дернәсіл шығады.',L:'≈ 4 мм',T:'≈ 1 ай'},
+ {n:'Жас дернәсіл',s:'Жас дернәсіл',len:1.8,ruler:3,size:2.6,t:'Жұмыртқадан шыққан дернәсіл кішкентай әрі ақшыл. Оның 6 қысқа аяғы бар. Ол шіріген ағашпен қоректеніп, тез өседі.',L:'≈ 1,5–2 см',T:'дернәсіл кезеңінің басы'},
+ {n:'Түлеген дернәсіл',s:'Түлейді',len:4.5,ruler:6,size:5.5,t:'Дернәсілдің сыртқы қабығы онымен бірге өспейді. Сондықтан ол ескі қабығын тастап, түлейді. Түлеген сайын үлкейе түседі.',L:'≈ 4–5 см',T:'бірнеше рет түлейді'},
+ {n:'Ірі дернәсіл',s:'Ірі дернәсіл',len:10,ruler:12,size:11,t:'Ірі дернәсіл 10 см-ге дейін жетеді, яғни ересек қоңыздан да үлкен! Дернәсіл барлығы 2–4 жыл өмір сүреді.',L:'≈ 10 см',T:'барлығы 2–4 жыл'},
+ {n:'Қуыршақ',s:'Қуыршақ',len:5,ruler:6,size:7,t:'Дернәсіл топырақтан кішкентай бөлме сияқты қуыс жасап, қуыршаққа айналады. Қуыршақ қоректенбейді, жорғаламайды. Оның ішінде дене ересек қоңызға айналады.',L:'≈ 5 см',T:'≈ 1–2 ай'},
+ {n:'Ересек қоңыз',s:'Ересек қоңыз',len:4,ruler:6,size:7.5,t:'Қуыршақтан ересек қоңыз шығады. Аталығының басында мүйізі бар. Ересек қоңыздың қанаты бар, ол ұша алады. Ұрғашысы жаңа жұмыртқа салады да, өмір қайта басталады.',L:'≈ 3–4 см',T:'бірнеше ай'}];
+const TL=[['Жұмыртқа',1,'#f1e6c8',[0]],['Дернәсіл',36,'#e8d3a8',[1,2,3]],['Қуыршақ',1.5,'#e09a2b',[4]],['Ересек',3,'#8a4a2b',[5]]];
+const tot=TL.reduce((a,b)=>a+b[1],0);
+$('#tlbar').innerHTML=TL.map(t=>`<div style="width:${Math.max(4,t[1]/tot*100)}%;background:${t[2]};${t[0]==='Ересек'?'color:#fff':''}" data-s="${t[3].join(',')}">${t[1]>5?t[0]+' · 2–4 жыл':''}</div>`).join('');
+$('#tlkey').innerHTML=TL.map((t,i)=>`<span><i style="background:${t[2]}"></i>${t[0]}: ${['≈ 1 ай','2–4 жыл','1–2 ай','бірнеше ай'][i]}</span>`).join('');
+$('#stages').innerHTML=STG.map((s,i)=>`<button class="sb" data-i="${i}"><span>${i+1}</span>${s.s}</button>`).join('');
+
+let cur=0,rulerOn=false,lupa=false,playT=null;
+function info(){
+  const s=STG[cur];
+  $('#info').innerHTML=`<h3>${cur+1}. ${s.n}</h3><p>${s.t}</p><dl class="facts"><dt>Ұзындығы</dt><dd>${rulerOn?s.L:'сызғышпен өлше'}</dd>${rulerOn?'<dt>Сызғыш</dt><dd>сандар — сантиметр, ұсақ сызықтар — миллиметр</dd>':''}<dt>Уақыты</dt><dd>${s.T}</dd></dl>`;
+  $('#tag').textContent=(cur+1)+'. '+s.n;
+  $$('.sb').forEach(b=>b.classList.toggle('on',+b.dataset.i===cur));
+  $$('#tlbar div').forEach(d=>d.classList.toggle('cur',d.dataset.s.split(',').includes(String(cur))));
+}
+
+/* ---------- 3D ---------- */
+const has3D=!!window.THREE;let G=null;
+if(has3D){
+  const V3=THREE.Vector3;
+  const M=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.55,metalness:0},o||{}));
+  const sph=(r,mat,ws=24,hs=16)=>new THREE.Mesh(new THREE.SphereGeometry(r,ws,hs),mat);
+  const seg=(a,b,r,mat)=>{const d=new V3().subVectors(b,a),L=d.length();const m=new THREE.Mesh(new THREE.CylinderGeometry(r*.75,r,L,10),mat);m.position.copy(a).addScaledVector(d,.5);m.quaternion.setFromUnitVectors(new V3(0,1,0),d.normalize());return m};
+
+  function eggs(one){const g=new THREE.Group(),m=M(0xf1e6c8,{roughness:.32});
+    const P=one?[[0,0]]:[[0,0],[.42,.1],[-.4,.12],[.18,.4],[-.2,-.38],[.24,-.34],[-.26,.4],[.55,-.25],[-.58,-.2]];
+    P.forEach(([x,z],i)=>{const e=sph(.16,m);e.scale.set(1,1,1.3);e.position.set(x,.15+(i%3)*.02,z);e.rotation.y=i;g.add(e)});return g}
+  function larva(len,curl,pale){
+    const g=new THREE.Group(),N=13,arc=Math.max(.2,curl*1.65*Math.PI),r=len/arc,b=len*.085;
+    const body=M(pale?0xf7f0e2:0xf2e8d2,{roughness:.45}),rear=M(0x9f9a92,{roughness:.4,transparent:true,opacity:.92}),
+      head=M(0xb5651d,{roughness:.3}),dark=M(0x3a1c0a,{roughness:.4}),leg=M(0xd49a5c,{roughness:.5}),spir=M(0xc8742a);
+    const at=s=>{const th=Math.PI/2-arc/2+s*arc;return{p:new V3(r*Math.cos(th),0,r*Math.sin(th)-r),th}};
+    for(let i=0;i<N;i++){
+      const s=i/(N-1),{p,th}=at(s);
+      if(i===0){const h=sph(b*.74,head);h.position.set(p.x,b*.95,p.z);g.add(h);
+        const tx=-Math.sin(th),tz=Math.cos(th);
+        [-1,1].forEach(k=>{const md=new THREE.Mesh(new THREE.ConeGeometry(b*.13,b*.35,8),dark);md.position.set(p.x-tx*b*.62,b*(.8+k*.18),p.z-tz*b*.62);md.rotation.z=Math.PI/2;md.rotation.y=-Math.atan2(-tz,-tx);g.add(md)});continue}
+      const rr=b*(.72+.28*Math.min(1,s/.35))*(s>.72?1+.2*(s-.72)/.28:1);
+      const e=sph(rr,s>.74?rear:body,28,18);e.scale.set(1.18,1,1);e.position.set(p.x,rr,p.z);e.rotation.y=-Math.atan2(Math.cos(th),-Math.sin(th));g.add(e);
+      if(i<=10){const d=sph(rr*.11,spir,10,8);d.position.set(p.x,rr*1.94,p.z);g.add(d)}
+      if(i>=1&&i<=3){const ix=-Math.cos(th),iz=-Math.sin(th);
+        [-1,1].forEach(k=>{const p0=new V3(p.x+ix*rr*.55,rr*(1+k*.45),p.z+iz*rr*.55),p1=p0.clone().add(new V3(ix*rr*.55,k*rr*.25,iz*rr*.55)),p2=p1.clone().add(new V3(ix*rr*.35,-rr*.25,iz*rr*.35));
+          g.add(seg(p0,p1,rr*.13,leg),seg(p1,p2,rr*.1,leg))})}
+    }
+    return g}
+  function pupa(){const g=new THREE.Group(),m=M(0xc98a3c,{roughness:.32}),m2=M(0xb7742b,{roughness:.35});
+    const pr=sph(1,m,32,20);pr.scale.set(1,.8,1);pr.position.set(1.2,.85,0);g.add(pr);
+    const hd=sph(.5,m2);hd.scale.set(1,.8,.9);hd.position.set(2.05,.7,0);g.add(hd);
+    const horn=new THREE.Mesh(new THREE.ConeGeometry(.2,.7,12),m2);horn.position.set(2.3,1.15,0);horn.rotation.z=-.5;g.add(horn);
+    for(let i=0;i<7;i++){const s=sph(.92-i*.09,i%2?m:m2,28,16);s.scale.set(.62,.85,1);s.position.set(.35-i*.48,(.92-i*.09)*.85,0);g.add(s)}
+    [-1,1].forEach(k=>{const w=sph(1,m2,24,12);w.scale.set(1.1,.15,.42);w.position.set(-.1,1.25,k*.62);w.rotation.y=k*.2;w.rotation.x=k*.5;g.add(w);
+      for(let j=0;j<3;j++){g.add(seg(new V3(1.3-j*.35,1.5,k*(.25+j*.06)),new V3(.3-j*.3,1.45,k*(.3+j*.08)),.07,m))}});
+    return g}
+  function beetle(){const g=new THREE.Group(),m=M(0x4a1f12,{roughness:.22,metalness:.15}),m2=M(0x2e140b,{roughness:.3,metalness:.1}),hair=M(0xb07a3a,{roughness:.9});
+    const el=sph(1,m,40,24);el.scale.set(1.3,.78,1);el.position.set(-.55,.95,0);g.add(el);
+    const sm=new THREE.Mesh(new THREE.BoxGeometry(2.4,.04,.04),m2);sm.position.set(-.6,1.72,0);g.add(sm);
+    const un=sph(1,hair,24,12);un.scale.set(1.3,.4,.85);un.position.set(-.5,.6,0);g.add(un);
+    const pn=sph(1,m,36,20);pn.scale.set(.72,.66,.9);pn.position.set(.85,1.02,0);g.add(pn);
+    const hd=sph(1,m2,24,14);hd.scale.set(.42,.3,.4);hd.position.set(1.55,.78,0);g.add(hd);
+    const c=new THREE.QuadraticBezierCurve3(new V3(1.7,.95,0),new V3(2.25,1.6,0),new V3(1.75,2.35,0));
+    for(let i=0;i<=16;i++){const k=i/16,s=sph(.2*(1-k*.8),m2,14,10);s.position.copy(c.getPoint(k));g.add(s)}
+    const leg=(x,k,dx,front)=>{const p0=new V3(x,.62,k*.55),p1=new V3(x+dx*.35,.95,k*1.3),p2=new V3(x+dx*.75,.12,k*1.85),p3=new V3(x+dx*1.25,.03,k*2.25);
+      g.add(seg(p0,p1,.12,m2),seg(p1,p2,.09,m2),seg(p2,p3,.045,m2));
+      if(front)for(let t=0;t<3;t++){const tooth=new THREE.Mesh(new THREE.ConeGeometry(.05,.18,6),m2);const q=p1.clone().lerp(p2,.4+t*.2);tooth.position.copy(q).add(new V3(.08,0,0));tooth.rotation.z=-1.3;g.add(tooth)}};
+    [-1,1].forEach(k=>{leg(1.0,k,.55,1);leg(.15,k,-.1);leg(-.65,k,-.55);
+      const a=seg(new V3(1.75,.75,k*.25),new V3(2.05,.8,k*.55),.03,m2);g.add(a);const cl=sph(.08,m2);cl.scale.set(1.6,.6,1);cl.position.set(2.1,.8,k*.6);g.add(cl)});
+    return g}
+  function soil(R){const g=new THREE.Group();
+    const b=new THREE.Mesh(new THREE.CylinderGeometry(R,R*1.04,R*.2,56),M(0x3b2a1e,{roughness:1}));b.position.y=-R*.1;g.add(b);
+    const cols=[0x2a1d14,0x4c3626,0x8a6a45,0x5a4030];
+    for(let i=0;i<70;i++){const a=Math.random()*Math.PI*2,d=Math.sqrt(Math.random())*R*.95;const p=new THREE.Mesh(i%5?new THREE.DodecahedronGeometry(R*.03,0):new THREE.BoxGeometry(R*.12,R*.02,R*.035),M(cols[i%4],{roughness:1}));
+      p.position.set(Math.cos(a)*d,0,Math.sin(a)*d);p.rotation.set(Math.random()*3,Math.random()*3,0);g.add(p)}
+    return g}
+  function rulerMesh(L){
+    const h=Math.min(1.3,Math.max(.22,L*.12)),m=L*.04,mR=L*.14,W=2048,H=Math.round(W*h/(L+m+mR));
+    const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+    x.fillStyle='#f3e2b0';x.fillRect(0,0,W,H);x.fillStyle='#2b1d10';
+    const px=W/(L+m+mR);x.font=`700 ${Math.round(H*.3)}px Nunito,Arial,sans-serif`;x.textAlign='center';
+    for(let i=0;i<=L*10;i++){const X=(m+i/10)*px,len=i%10===0?.45:i%5===0?.3:.17;x.fillRect(X-1.5,0,3,H*len);
+      if(i%10===0)x.fillText(String(i/10),X,H*.82)}
+    x.textAlign='right';x.font=`700 ${Math.round(H*.22)}px Nunito,Arial,sans-serif`;x.fillText('см',W-10,H*.82);
+    const tex=new THREE.CanvasTexture(c);tex.anisotropy=4;
+    const pl=new THREE.Mesh(new THREE.PlaneGeometry(L+m+mR,h),new THREE.MeshStandardMaterial({map:tex,roughness:.8}));
+    pl.rotation.x=-Math.PI/2;pl.position.set((L+mR-m)/2,.01,0);pl.userData.h=h;return pl}
+  function build(i,measure){
+    if(i===0)return eggs(measure);
+    if(i<=3){const l=larva(STG[i].len,measure?.12:[0,.7,.75,.8][i],i===1);return l}
+    if(i===4)return pupa();
+    return beetle()}
+
+  // main view
+  const wrap=$('#view'),cv=$('#cv');
+  const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.setPixelRatio(Math.min(2,devicePixelRatio||1));
+  const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(35,1,.01,400);
+  const light=sc2=>{sc2.add(new THREE.HemisphereLight(0xfff6ea,0x5a4636,.75));const d=new THREE.DirectionalLight(0xffffff,.7);d.position.set(4,8,6);sc2.add(d);const d2=new THREE.DirectionalLight(0xffe2b8,.25);d2.position.set(-6,3,-4);sc2.add(d2)};light(sc);
+  new ResizeObserver(()=>{const w=wrap.clientWidth,h=wrap.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}).observe(wrap);
+  const o={th:.5,ph:1.05,rad:4,tr:4,ty:.3,tty:.3,tx:0,ttx:0,auto:true};
+  let down=null,idle=0;
+  cv.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY};o.auto=false;cv.style.cursor='grabbing'});
+  window.addEventListener('pointermove',e=>{if(!down)return;o.th-=(e.clientX-down.x)*.01;o.ph=Math.min(1.45,Math.max(.25,o.ph-(e.clientY-down.y)*.01));down={x:e.clientX,y:e.clientY}});
+  window.addEventListener('pointerup',()=>{if(down){down=null;cv.style.cursor='grab';idle=performance.now()}});
+  let obj=null,old=null,ghost=null,ruler=null,popT=0;
+  function frame(){const s=STG[cur];let size=rulerOn?s.ruler*1.05:s.size;if(lupa)size*=.5;o.tr=size*1.55;o.tty=rulerOn?0:size*.12;o.ttx=rulerOn?s.ruler/2:0}
+  function setStage(i,fromUser){
+    const prev=cur;cur=i;info();
+    if(old)sc.remove(old);old=obj;
+    obj=new THREE.Group();const mdl=build(i,rulerOn);obj.add(mdl);
+    if(rulerOn){ruler&&sc.remove(ruler);
+      const bx=new THREE.Box3().setFromObject(mdl);mdl.position.x-=bx.min.x;mdl.position.z-=(bx.min.z+bx.max.z)/2;
+      ruler=rulerMesh(s0(i));ruler.position.z=(bx.max.z-bx.min.z)/2+ruler.userData.h/2+.02*STG[i].ruler;sc.add(ruler)}
+    else{ruler&&sc.remove(ruler);ruler=null;if(i>=1&&i<=3)mdl.rotation.y=Math.PI;
+      const bx=new THREE.Box3().setFromObject(mdl),cx=(bx.min.x+bx.max.x)/2,cz=(bx.min.z+bx.max.z)/2;mdl.position.x-=cx;mdl.position.z-=cz;
+      obj.add(soil(STG[i].size*.62))}
+    obj.scale.setScalar(.001);sc.add(obj);popT=performance.now();
+    if(!rulerOn&&fromUser!=='silent'&&(i===2||i===3)&&prev===i-1&&old){ghost&&sc.remove(ghost);ghost=build(prev,false);
+      const gm=new THREE.MeshStandardMaterial({color:0xf3ead7,transparent:true,opacity:.55,roughness:.6,depthWrite:false});ghost.traverse(c=>{if(c.isMesh)c.material=gm});
+      if(prev>=1)ghost.rotation.y=Math.PI;ghost.position.set(-STG[i].size*.33,0,STG[i].size*.22);ghost.userData.t=performance.now();ghost.userData.m=gm;sc.add(ghost);toast('Түлеу! Дернәсіл ескі қабығын тастады.')}
+    frame()}
+  const s0=i=>STG[i].ruler;
+  G={setStage,frame,o};
+  function loop(now){
+    const k=Math.min(1,(now-popT)/550),e=1-Math.pow(1-k,3);
+    if(obj)obj.scale.setScalar(Math.max(.001,e));
+    if(old){const so=1-e;if(so<=.01){sc.remove(old);old=null}else old.scale.setScalar(so)}
+    if(ghost){const a=(now-ghost.userData.t)/3500;ghost.userData.m.opacity=.55*(1-a);if(a>=1){sc.remove(ghost);ghost=null}}
+    if(!o.auto&&!down&&now-idle>6000)o.auto=true;
+    if(o.auto&&!rulerOn)o.th+=.004;
+    o.rad+=(o.tr-o.rad)*.08;o.ty+=(o.tty-o.ty)*.08;o.tx+=(o.ttx-o.tx)*.08;
+    const th=rulerOn?Math.max(-.6,Math.min(.6,o.th%(2*Math.PI))):o.th;
+    cam.position.set(o.tx+o.rad*Math.sin(o.ph)*Math.sin(th),o.ty+o.rad*Math.cos(o.ph),o.rad*Math.sin(o.ph)*Math.cos(th));cam.lookAt(o.tx,o.ty,0);
+    R.render(sc,cam);requestAnimationFrame(loop)}
+  requestAnimationFrame(loop);
+  // thumbnails
+  G.thumbs=()=>{const c=document.createElement('canvas');c.width=c.height=300;
+    const r=new THREE.WebGLRenderer({canvas:c,antialias:true,preserveDrawingBuffer:true});r.setClearColor(0xece4d8,1);
+    const out=STG.map((s,i)=>{const s2=new THREE.Scene();light(s2);const m=build(i,false);if(i>=1&&i<=3)m.rotation.y=Math.PI;
+      const bx=new THREE.Box3().setFromObject(m),ctr=bx.getCenter(new V3()),sz=(i>=1&&i<=3)?10:bx.getSize(new V3()).length();m.position.sub(ctr);s2.add(m);
+      const sl=soil(sz*.6);sl.position.y=-(ctr.y-bx.min.y)-.01;s2.add(sl);
+      const c2=new THREE.PerspectiveCamera(35,1,.01,200);c2.position.set(sz*.75,sz*.95,sz*1.25);c2.lookAt(0,0,0);r.render(s2,c2);return c.toDataURL('image/jpeg',.85)});
+    r.dispose();return out};
+}else{$('#view .fail').style.display='grid'}
+
+$('#stages').addEventListener('click',e=>{const b=e.target.closest('.sb');if(!b)return;stopPlay();go(+b.dataset.i)});
+function go(i){if(G)G.setStage(i);else{cur=i;info()}}
+function stopPlay(){clearInterval(playT);playT=null;$('#play').textContent='Дамуын көрсет'}
+$('#play').addEventListener('click',()=>{if(playT){stopPlay();return}
+  if(rulerOn){rulerOn=false;$('#ruler').classList.remove('on')}
+  go(0);$('#play').textContent='Тоқтату';playT=setInterval(()=>{if(cur>=5){stopPlay();return}go(cur+1)},3600)});
+$('#ruler').addEventListener('click',()=>{stopPlay();rulerOn=!rulerOn;$('#ruler').classList.toggle('on',rulerOn);if(G){G.o.th=0;G.o.ph=rulerOn?.9:1.05}go(cur)});
+$('#lupa').addEventListener('click',()=>{lupa=!lupa;$('#lupa').classList.toggle('on',lupa);if(G)G.frame()});
+go(0);
+
+/* ---------- 2. table ---------- */
+const ROWS=[
+ ['Жұмыртқа',0,['4 мм','4 см','10 см'],0,0,0],
+ ['Дернәсіл (ірі)',3,['1 см','10 см','40 см'],1,0,0],
+ ['Қуыршақ',4,['5 мм','5 см','25 см'],0,0,0],
+ ['Ересек қоңыз',5,['4 мм','4 см','20 см'],1,1,1]];
+const KEY=[[0,'Жоқ','Жоқ','Топырақта'],[1,'Иә','Жоқ','Топырақта'],[1,'Жоқ','Жоқ','Топырақта'],[1,'Иә','Иә','Сыртта']];
+const COLS=['Ұзындығы','Қозғала ма?','Ұша ала ма?','Қайда тұрады?'];
+const tblAns=ROWS.map(()=>[null,null,null,null]);let tblScore=null;
+$('#tbl tbody').innerHTML=ROWS.map((r,ri)=>`<tr><td data-l="Кезең"><b>${r[0]}</b></td>${[r[2],['Иә','Жоқ'],['Иә','Жоқ'],['Топырақта','Сыртта']].map((opts,ci)=>`<td data-l="${COLS[ci]}" id="c${ri}${ci}"><div class="seg">${opts.map(v=>`<button data-r="${ri}" data-c="${ci}" data-v="${v}">${v}</button>`).join('')}</div></td>`).join('')}</tr>`).join('');
+$('#tbl').addEventListener('click',e=>{const b=e.target.closest('.seg button');if(!b)return;const r=+b.dataset.r,c=+b.dataset.c;tblAns[r][c]=b.dataset.v;
+  b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));$('#c'+r+c).className=''});
+$('#tblCheck').addEventListener('click',()=>{let ok=0,empty=0;
+  ROWS.forEach((r,ri)=>[0,1,2,3].forEach(ci=>{const v=tblAns[ri][ci],want=ci===0?r[2][KEY[ri][0]]:KEY[ri][ci];if(v===null){empty++;return}const g=v===want;if(g)ok++;$('#c'+ri+ci).className=g?'ok':'no'}));
+  tblScore=ok;const f=$('#tblFb');
+  if(empty){f.className='fb no';f.textContent='Әлі '+empty+' ұяшық бос. Барлығын толтыр.';}
+  else if(ok===16){f.className='fb ok';f.textContent='Барлығы дұрыс! Дернәсіл ересек қоңыздан да ұзын екенін байқадың ба?'}
+  else{f.className='fb no';f.textContent='16 жауаптың '+ok+'-і дұрыс. Қызыл ұяшықтарды 3D модельмен қайта тексер.'}
+  report()});
+
+/* ---------- 3. order ---------- */
+let ordPos=0,ordOrder=shuffle([0,1,2,3,4,5]),ordDone=false,thumbs=null,ordMiss=0;
+function ordRender(){
+  const src=i=>thumbs?thumbs[i]:'';
+  $('#slots').innerHTML=STG.map((s,i)=>i<ordPos?`<div class="slot"><span class="in"><img src="${src(i)}" alt="${s.n}"><span class="lab">${i+1}. ${s.n}</span></span></div>`:`<div class="slot">${i+1}</div>`).join('');
+  $('#deck').innerHTML=ordOrder.filter(i=>i>=ordPos).map(i=>`<button class="tc" data-i="${i}" aria-label="Кезең карточкасы"><img src="${src(i)}" alt=""></button>`).join('');
+}
+$('#deck').addEventListener('click',e=>{const b=e.target.closest('.tc');if(!b)return;const i=+b.dataset.i,f=$('#ordFb');
+  if(i===ordPos){ordPos++;f.textContent='';ordRender();if(ordPos===6){ordDone=true;f.className='fb ok';f.textContent='Тізбек дұрыс! Жұмыртқа → дернәсіл (бірнеше рет түлейді) → қуыршақ → ересек қоңыз.';report()}}
+  else{ordMiss++;b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),400);f.className='fb no';f.textContent='Әзірге емес. Бұдан бұрын қандай кезең болады? Кішкентай дернәсіл мен ірі дернәсілді салыстыр.'}});
+document.addEventListener('pointermove',e=>{const t=e.target.closest&&e.target.closest('.tc');$$('.tc').forEach(x=>{if(x!==t){x.style.removeProperty('--rx');x.style.removeProperty('--ry')}});
+  if(!t||e.pointerType!=='mouse')return;const b=t.getBoundingClientRect();t.style.setProperty('--ry',((e.clientX-b.left)/b.width-.5)*18+'deg');t.style.setProperty('--rx',-((e.clientY-b.top)/b.height-.5)*18+'deg')});
+try{if(G)thumbs=G.thumbs()}catch(err){thumbs=null}
+if(!thumbs){const ph=['beetle1','beetle2','beetle2','beetle2','beetle3','beetle4'];thumbs=ph.map(p=>'img/'+p+'.jpg')}
+ordRender();
+
+/* ---------- 4. conclusion ---------- */
+const SENT=['Қоңыз ','жұмыртқа',' салады. Жұмыртқадан ','дернәсіл',' шығады. Дернәсіл бірнеше рет ','түлеп',', өседі. Сосын ол ','қуыршаққа',' айналады. Қуыршақтан ','ересек қоңыз',' шығады. Мұндай даму ','толық түрлену',' деп аталады.'];
+const WORDS=shuffle(['жұмыртқа','дернәсіл','түлеп','қуыршаққа','ересек қоңыз','толық түрлену','итшабақ','уылдырық']);
+const fill={};let sentScore=null;
+function sentRender(){let bi=0;
+  $('#sent').innerHTML=SENT.map((p,i)=>i%2?`<button class="blank" data-b="${i}">${fill[i]?WORDS[fill[i]-1]:''}</button>`:p).join('');
+  const used=Object.values(fill);
+  $('#bank').innerHTML=WORDS.map((w,i)=>`<button class="word ${used.includes(i+1)?'used':''}" data-w="${i}">${w}</button>`).join('')}
+$('#bank').addEventListener('click',e=>{const b=e.target.closest('.word');if(!b)return;const slot=SENT.findIndex((p,i)=>i%2&&!fill[i]);if(slot<0)return;fill[slot]=+b.dataset.w+1;sentRender()});
+$('#sent').addEventListener('click',e=>{const b=e.target.closest('.blank');if(!b)return;delete fill[b.dataset.b];sentRender()});
+$('#sentCheck').addEventListener('click',()=>{let ok=0,n=0;$$('.blank').forEach(b=>{const i=+b.dataset.b;n++;const g=fill[i]&&WORDS[fill[i]-1]===SENT[i];if(g)ok++;b.classList.add(g?'ok':'no')});
+  sentScore=ok;const f=$('#sentFb');
+  if(ok===n){f.className='fb ok';f.textContent='Тамаша қорытынды! Жұмыртқа, дернәсіл, қуыршақ, ересек жәндік — бұл толық түрленіп даму.'}
+  else{f.className='fb no';f.textContent=n+' бос орынның '+ok+'-і дұрыс. Итшабақ пен уылдырық бақаға қатысты екенін есте сақта.'}report()});
+sentRender();
+
+/* ---------- 5. quiz ---------- */
+const QS=[
+ ['Қоңыз ең ұзақ қай кезеңде өмір сүреді?',['Жұмыртқа','Дернәсіл','Қуыршақ','Ересек қоңыз'],1,'Дұрыс! Дернәсіл 2–4 жыл өмір сүреді. Қалған кезеңдер бірнеше ай ғана созылады.'],
+ ['Дернәсіл өсу үшін не істейді?',['Ескі қабығын тастайды, яғни түлейді','Қанатын қағады','Уылдырық шашады'],0,'Дұрыс! Сыртқы қабық өспейді, сондықтан дернәсіл оны тастап, түлейді.'],
+ ['Қуыршақтың ішінде не болады?',['Ол қоректеніп, үлкейеді','Дернәсілдің денесі ересек қоңызға айналады','Жаңа жұмыртқалар пайда болады'],1,'Дұрыс! Қуыршақ қоректенбейді. Оның ішінде дене қайта құрылып, ересек қоңыз түзіледі.']];
+const qAns={};
+$('#qs').innerHTML=QS.map((q,i)=>`<div class="panel"><h3>${i+1}. ${q[0]}</h3><div class="opts">${q[1].map((o,j)=>`<button class="opt" data-q="${i}" data-j="${j}">${o}</button>`).join('')}</div><p class="fb" id="qf${i}"></p></div>`).join('');
+$('#qs').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;const i=+b.dataset.q,j=+b.dataset.j,ok=j===QS[i][2];
+  if(qAns[i]===undefined)qAns[i]=ok?1:0;b.classList.add(ok?'right':'wrong');const f=$('#qf'+i);f.className='fb '+(ok?'ok':'no');f.textContent=ok?QS[i][3]:'Қайта ойлан. 3D модельдегі мәтінді оқып көр.';report()});
+
+/* ---------- report ---------- */
+function report(){
+  const q=Object.values(qAns).reduce((a,b)=>a+b,0);
+  const parts=[['Кесте',tblScore,16],['Ретін қою',ordDone?(ordMiss===0?1:1):null,1],['Қорытынды',sentScore,6],['Сұрақтар',Object.keys(qAns).length?q:null,3]];
+  $('#score').innerHTML=parts.map(p=>`<div><b>${p[1]===null?'—':p[1]+' / '+p[2]}</b>${p[0]}</div>`).join('');
+  const doneAll=parts.every(p=>p[1]!==null),sum=parts.reduce((a,p)=>a+(p[1]||0),0);
+  const nm=$('#nm').value.trim();
+  $('#verdict').textContent=!doneAll?'Барлық қадамды орындап, «тексеру» батырмаларын бас.':(nm?nm+', ':'')+(sum>=24?'жұмыс өте жақсы орындалды! Сен қоңыздың толық түрленіп дамитынын дәлелдедің.':sum>=17?'жұмыс жақсы орындалды. Қате кеткен жерлерді 3D модельмен қайта қарап шық.':'тағы бір рет бақылап көр: 3D модельдегі әр кезеңді түртіп, мәтінін оқы.');
+  return {parts,sum,doneAll}}
+$('#nm').addEventListener('input',report);
+$('#copy').addEventListener('click',async()=>{const r=report(),nm=$('#nm').value.trim()||'—';
+  const txt=['Зертханалық жұмыс: Қоңыз қалай дамиды?','Оқушы: '+nm,...r.parts.map(p=>p[0]+': '+(p[1]===null?'орындалмады':p[1]+' / '+p[2])),'Қорытынды: '+SENT.map((p,i)=>i%2?(fill[i]?WORDS[fill[i]-1]:'___'):p).join('')].join('\n');
+  try{await navigator.clipboard.writeText(txt);$('#copyFb').textContent='Есеп көшірілді. Оны чатқа не құжатқа қоюға болады.'}catch(err){$('#copyFb').textContent='Көшіру мүмкін болмады. Төмендегі мәтінді белгілеп, өзің көшір: '+txt}});
+report();
+}
+</script>
+</body>
+</html>
